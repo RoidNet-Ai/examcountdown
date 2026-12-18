@@ -1,0 +1,348 @@
+{
+ "id": "examcountdown",
+ "package": "com.roidnet.examcountdown",
+ "nameEn": "Exam Countdown: Revision Plan",
+ "nameAr": "عد تنازلي للامتحان: خطة مراجعة",
+ "shortNameEn": "Exam Countdown",
+ "taglineEn": "Days to each exam, hours it needs, hours a day to get there",
+ "taglineAr": "الأيام لكل امتحان، والساعات المطلوبة، وساعات يومية للوصول",
+ "descriptionEn": "One screen per exam: days left, topics, hours needed and the hours a day that gets you there. Offline, no account, Arabic and English.",
+ "readmeEn": "Add each exam with its date, its topics and the hours you think it needs. The app shows the days left as a dial, the hours per topic, and the hours a day you have to do to arrive prepared. Built for a student with three exams in one week: no account, no server, no analytics.",
+ "signature": "countdowndial",
+ "motif": "dial",
+ "homeVariant": "counter",
+ "defaultCurrency": "USD",
+ "freeLimit": 10,
+ "private": true,
+ "palette": {
+  "paper": "#F4F5FA",
+  "ink": "#151A24",
+  "primary": "#1D3F72",
+  "accent": "#D4572B"
+ },
+ "record": {
+  "oneEn": "Exam",
+  "oneAr": "امتحان",
+  "manyEn": "Exams",
+  "manyAr": "امتحانات",
+  "titleField": "title",
+  "amountField": "hoursNeeded",
+  "dateField": "date",
+  "groupField": "subject",
+  "doneField": "revised"
+ },
+ "fields": [
+  {
+   "id": "title",
+   "type": "text",
+   "labelEn": "Exam",
+   "labelAr": "الامتحان",
+   "required": true,
+   "hintEn": "Midterm, unit test 3",
+   "hintAr": "نصفي، اختبار الوحدة ٣"
+  },
+  {
+   "id": "subject",
+   "type": "text",
+   "labelEn": "Subject",
+   "labelAr": "المادة",
+   "required": true
+  },
+  {
+   "id": "date",
+   "type": "date",
+   "labelEn": "Exam date",
+   "labelAr": "تاريخ الامتحان",
+   "required": true
+  },
+  {
+   "id": "topics",
+   "type": "number",
+   "labelEn": "Topics",
+   "labelAr": "المواضيع",
+   "hintEn": "Chapters or units to cover",
+   "hintAr": "فصول أو وحدات مطلوبة"
+  },
+  {
+   "id": "hoursNeeded",
+   "type": "number",
+   "labelEn": "Hours needed",
+   "labelAr": "الساعات المطلوبة",
+   "hintEn": "Your honest estimate",
+   "hintAr": "تقديرك الصادق"
+  },
+  {
+   "id": "weight",
+   "type": "number",
+   "labelEn": "Share of grade %",
+   "labelAr": "وزنه من الدرجة %",
+   "hintEn": "How much it counts",
+   "hintAr": "كم يحتسب"
+  },
+  {
+   "id": "revised",
+   "type": "bool",
+   "labelEn": "Revision done",
+   "labelAr": "أُنجزت المراجعة"
+  },
+  {
+   "id": "notes",
+   "type": "text",
+   "labelEn": "Note",
+   "labelAr": "ملاحظة",
+   "hintEn": "What still scares you",
+   "hintAr": "ما يقلقك بعد"
+  }
+ ],
+ "tools": [
+  {
+   "id": "days",
+   "titleEn": "Days left",
+   "titleAr": "الأيام المتبقية",
+   "bodyEn": "Days between today and the exam date.",
+   "bodyAr": "الأيام بين اليوم وتاريخ الامتحان.",
+   "inputs": [
+    {
+     "id": "today",
+     "labelEn": "Today",
+     "labelAr": "اليوم",
+     "type": "date"
+    },
+    {
+     "id": "exam",
+     "labelEn": "Exam date",
+     "labelAr": "تاريخ الامتحان",
+     "type": "date"
+    }
+   ],
+   "formula": "daysBetween",
+   "resultLabelEn": "Days",
+   "resultLabelAr": "أيام",
+   "unit": "days",
+   "noteEn": "Days you can study, not days on the calendar.",
+   "noteAr": "أيام تستطيع الدراسة فيها، لا أيام التقويم."
+  },
+  {
+   "id": "hoursday",
+   "titleEn": "Hours a day",
+   "titleAr": "ساعات يومياً",
+   "bodyEn": "Hours needed divided by the days left.",
+   "bodyAr": "الساعات المطلوبة مقسومة على الأيام المتبقية.",
+   "inputs": [
+    {
+     "id": "hours",
+     "labelEn": "Hours needed",
+     "labelAr": "الساعات المطلوبة",
+     "type": "number"
+    },
+    {
+     "id": "days",
+     "labelEn": "Days left",
+     "labelAr": "أيام متبقية",
+     "type": "number"
+    }
+   ],
+   "formula": "divide",
+   "resultLabelEn": "Hours a day",
+   "resultLabelAr": "ساعات يومياً",
+   "unit": "number",
+   "noteEn": "Over four hours a day for a week is a plan that fails on day two.",
+   "noteAr": "أكثر من أربع ساعات يومياً لأسبوع خطة تفشل في اليوم الثاني."
+  },
+  {
+   "id": "pertopic",
+   "titleEn": "Hours per topic",
+   "titleAr": "ساعات لكل موضوع",
+   "bodyEn": "Hours needed divided by the topics to cover.",
+   "bodyAr": "الساعات المطلوبة مقسومة على المواضيع.",
+   "inputs": [
+    {
+     "id": "hours",
+     "labelEn": "Hours",
+     "labelAr": "الساعات",
+     "type": "number"
+    },
+    {
+     "id": "topics",
+     "labelEn": "Topics",
+     "labelAr": "المواضيع",
+     "type": "number"
+    }
+   ],
+   "formula": "divide",
+   "resultLabelEn": "Hours each",
+   "resultLabelAr": "ساعات لكل موضوع",
+   "unit": "number",
+   "noteEn": "Under half an hour a topic: cover fewer topics properly.",
+   "noteAr": "أقل من نصف ساعة للموضوع: غطِّ مواضيع أقل بإتقان."
+  },
+  {
+   "id": "weighted",
+   "titleEn": "Weighted pressure",
+   "titleAr": "الضغط الموزون",
+   "bodyEn": "Hours needed times the exam's share of the grade, over 100.",
+   "bodyAr": "الساعات المطلوبة مضروبة في وزن الامتحان من الدرجة، على ١٠٠.",
+   "inputs": [
+    {
+     "id": "hours",
+     "labelEn": "Hours",
+     "labelAr": "الساعات",
+     "type": "number"
+    },
+    {
+     "id": "weight",
+     "labelEn": "Share %",
+     "labelAr": "الوزن %",
+     "type": "number"
+    }
+   ],
+   "formula": "percent",
+   "resultLabelEn": "Weighted hours",
+   "resultLabelAr": "ساعات موزونة",
+   "unit": "number",
+   "noteEn": "It ranks your exams; it is not a study plan by itself.",
+   "noteAr": "يرتب امتحاناتك؛ وليس خطة دراسة بحد ذاته."
+  }
+ ],
+ "content": {
+  "chapters": [
+   {
+    "id": "countdown",
+    "titleEn": "What the countdown is for",
+    "titleAr": "لماذا العد التنازلي",
+    "subtitleEn": "A number that changes what you do today",
+    "subtitleAr": "رقم يغيّر ما تفعله اليوم",
+    "items": [
+     {
+      "id": "honest",
+      "titleEn": "The estimate is the plan",
+      "titleAr": "التقدير هو الخطة",
+      "bodyEn": "An exam you think needs twenty hours and has ten days left asks for two hours a day. If the honest number is forty, the plan is already impossible and the answer is fewer topics, not less sleep.",
+      "bodyAr": "امتحان تظنه يحتاج عشرين ساعة وبقي عشرة أيام يطلب ساعتين يومياً. وإن كان الرقم الصادق أربعين فالخطة مستحيلة أصلاً، والحل مواضيع أقل لا نوم أقل.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Write the honest hours, not the hopeful ones",
+        "ar": "اكتب الساعات الصادقة لا المتفائلة"
+       }
+      ]
+     },
+     {
+      "id": "weight",
+      "titleEn": "Rank by weight, not by fear",
+      "titleAr": "رتّب بالوزن لا بالخوف",
+      "bodyEn": "The exam worth 40% of the grade and the one worth 10% do not deserve equal hours. Rank by weight times how far you are from where you need to be.",
+      "bodyAr": "امتحان بـ٤٠٪ وآخر بـ١٠٪ لا يستحقان الساعات نفسها. رتّب بالوزن مضروباً في بعدك عن المستوى المطلوب.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Write each exam's share of the grade",
+        "ar": "اكتب وزن كل امتحان من الدرجة"
+       }
+      ]
+     },
+     {
+      "id": "first",
+      "titleEn": "Start with the worst topic",
+      "titleAr": "ابدأ بأسوأ موضوع",
+      "bodyEn": "The topic you avoid is usually the one that costs the most marks. Put it in the first session of the day, when attention is cheapest to spend.",
+      "bodyAr": "الموضوع الذي تتجنبه غالباً هو الأغلى في الدرجات. ضعه في أول جلسة من اليوم حين تكون الانتباه أرخص.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Name the topic you are avoiding",
+        "ar": "سمِّ الموضوع الذي تتجنبه"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "week",
+    "titleEn": "The week of the exam",
+    "titleAr": "أسبوع الامتحان",
+    "subtitleEn": "Review, not learning",
+    "subtitleAr": "مراجعة لا تعلّم",
+    "items": [
+     {
+      "id": "papers",
+      "titleEn": "Timed papers, marked honestly",
+      "titleAr": "أوراق بوقت وتصحيح صادق",
+      "bodyEn": "A past paper under time in the last week is worth more than another read. Mark it against the scheme, then study only what you lost marks on.",
+      "bodyAr": "ورقة سابقة بوقت في الأسبوع الأخير تعادل قراءة أخرى وأكثر. صحّحها وفق النموذج ثم ادرس فقط ما خسرت فيه.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Book one timed paper per subject",
+        "ar": "احجز ورقة بوقت لكل مادة"
+       }
+      ]
+     },
+     {
+      "id": "sleep",
+      "titleEn": "Sleep is revision",
+      "titleAr": "النوم مراجعة",
+      "bodyEn": "The night before, sleep beats an extra hour of notes: memory consolidates in sleep, and a tired reader misreads questions.",
+      "bodyAr": "في الليلة السابقة، النوم أفضل من ساعة ملاحظات إضافية: تثبت الذاكرة في النوم، والقارئ المتعب يخطئ في فهم السؤال.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Set a stop time the night before",
+        "ar": "حدد وقت توقف في الليلة السابقة"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "records",
+    "titleEn": "On the phone, exported when needed",
+    "titleAr": "على الهاتف، وتُصدَّر عند الحاجة",
+    "subtitleEn": "No account, no sharing",
+    "subtitleAr": "لا حساب ولا مشاركة",
+    "items": [
+     {
+      "id": "local",
+      "titleEn": "Your plan is not a social post",
+      "titleAr": "خطتك ليست منشوراً",
+      "bodyEn": "Exams and hours stay on this device. Export a CSV or PDF if a parent or a tutor asks; nothing is uploaded and there is no account to leak.",
+      "bodyAr": "الامتحانات والساعات تبقى على هذا الجهاز. صدّر CSV أو PDF إن طلب ولي أمر أو مدرس؛ لا رفع ولا حساب يُخترق.",
+      "tasks": [
+       {
+        "id": "t1",
+        "en": "Export the plan for the week",
+        "ar": "صدّر خطة الأسبوع"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "tabs": [
+  {
+   "id": "home",
+   "labelEn": "Countdown",
+   "labelAr": "العد التنازلي",
+   "icon": "dial"
+  },
+  {
+   "id": "records",
+   "labelEn": "Exams",
+   "labelAr": "الامتحانات",
+   "icon": "timer"
+  },
+  {
+   "id": "tools",
+   "labelEn": "Tools",
+   "labelAr": "الأدوات",
+   "icon": "tools"
+  },
+  {
+   "id": "settings",
+   "labelEn": "Settings",
+   "labelAr": "الإعدادات",
+   "icon": "settings"
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "chapters": [
+  {
+   "id": "countdown",
+   "titleEn": "What the countdown is for",
+   "titleAr": "لماذا العد التنازلي",
+   "subtitleEn": "A number that changes what you do today",
+   "subtitleAr": "رقم يغيّر ما تفعله اليوم",
+   "items": [
+    {
+     "id": "honest",
+     "titleEn": "The estimate is the plan",
+     "titleAr": "التقدير هو الخطة",
+     "bodyEn": "An exam you think needs twenty hours and has ten days left asks for two hours a day. If the honest number is forty, the plan is already impossible and the answer is fewer topics, not less sleep.",
+     "bodyAr": "امتحان تظنه يحتاج عشرين ساعة وبقي عشرة أيام يطلب ساعتين يومياً. وإن كان الرقم الصادق أربعين فالخطة مستحيلة أصلاً، والحل مواضيع أقل لا نوم أقل.",
+     "tasks": [
+      {
+       "id": "t1",
+       "en": "Write the honest hours, not the hopeful ones",
+       "ar": "اكتب الساعات الصادقة لا المتفائلة"
+      }
+     ]
+    },
+    {
+     "id": "weight",
+     "titleEn": "Rank by weight, not by fear",
+     "titleAr": "رتّب بالوزن لا بالخوف",
+     "bodyEn": "The exam worth 40% of the grade and the one worth 10% do not deserve equal hours. Rank by weight times how far you are from where you need to be.",
+     "bodyAr": "امتحان بـ٤٠٪ وآخر بـ١٠٪ لا يستحقان الساعات نفسها. رتّب بالوزن مضروباً في بعدك عن المستوى المطلوب.",
+     "tasks": [
+      {
+       "id": "t1",
+       "en": "Write each exam's share of the grade",
+       "ar": "اكتب وزن كل امتحان من الدرجة"
+      }
+     ]
+    },
+    {
+     "id": "first",
+     "titleEn": "Start with the worst topic",
+     "titleAr": "ابدأ بأسوأ موضوع",
+     "bodyEn": "The topic you avoid is usually the one that costs the most marks. Put it in the first session of the day, when attention is cheapest to spend.",
+     "bodyAr": "الموضوع الذي تتجنبه غالباً هو الأغلى في الدرجات. ضعه في أول جلسة من اليوم حين تكون الانتباه أرخص.",
+     "tasks": [
+      {
+       "id": "t1",
+       "en": "Name the topic you are avoiding",
+       "ar": "سمِّ الموضوع الذي تتجنبه"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "week",
+   "titleEn": "The week of the exam",
+   "titleAr": "أسبوع الامتحان",
+   "subtitleEn": "Review, not learning",
+   "subtitleAr": "مراجعة لا تعلّم",
+   "items": [
+    {
+     "id": "papers",
+     "titleEn": "Timed papers, marked honestly",
+     "titleAr": "أوراق بوقت وتصحيح صادق",
+     "bodyEn": "A past paper under time in the last week is worth more than another read. Mark it against the scheme, then study only what you lost marks on.",
+     "bodyAr": "ورقة سابقة بوقت في الأسبوع الأخير تعادل قراءة أخرى وأكثر. صحّحها وفق النموذج ثم ادرس فقط ما خسرت فيه.",
+     "tasks": [
+      {
+       "id": "t1",
+       "en": "Book one timed paper per subject",
+       "ar": "احجز ورقة بوقت لكل مادة"
+      }
+     ]
+    },
+    {
+     "id": "sleep",
+     "titleEn": "Sleep is revision",
+     "titleAr": "النوم مراجعة",
+     "bodyEn": "The night before, sleep beats an extra hour of notes: memory consolidates in sleep, and a tired reader misreads questions.",
+     "bodyAr": "في الليلة السابقة، النوم أفضل من ساعة ملاحظات إضافية: تثبت الذاكرة في النوم، والقارئ المتعب يخطئ في فهم السؤال.",
+     "tasks": [
+      {
+       "id": "t1",
+       "en": "Set a stop time the night before",
+       "ar": "حدد وقت توقف في الليلة السابقة"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "records",
+   "titleEn": "On the phone, exported when needed",
+   "titleAr": "على الهاتف، وتُصدَّر عند الحاجة",
+   "subtitleEn": "No account, no sharing",
+   "subtitleAr": "لا حساب ولا مشاركة",
+   "items": [
+    {
+     "id": "local",
+     "titleEn": "Your plan is not a social post",
+     "titleAr": "خطتك ليست منشوراً",
+     "bodyEn": "Exams and hours stay on this device. Export a CSV or PDF if a parent or a tutor asks; nothing is uploaded and there is no account to leak.",
+     "bodyAr": "الامتحانات والساعات تبقى على هذا الجهاز. صدّر CSV أو PDF إن طلب ولي أمر أو مدرس؛ لا رفع ولا حساب يُخترق.",
+     "tasks": [
+      {
+       "id": "t1",
+       "en": "Export the plan for the week",
+       "ar": "صدّر خطة الأسبوع"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
