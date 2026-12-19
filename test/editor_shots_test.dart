@@ -2,6 +2,11 @@
 // editor opened with an existing record. This is the path that crashed on the
 // phone, so the capture is the proof that it opens and the goldens are the
 // regression guard.
+//
+// The goldens under test/goldens are tracked deliberately although .gitignore
+// excludes that directory: an untracked golden fails this test on a fresh
+// checkout. Regenerate with `flutter test --update-goldens` when the screen
+// changes on purpose.
 import 'dart:convert';
 
 import 'package:flutter/services.dart';

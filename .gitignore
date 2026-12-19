@@ -14,4 +14,8 @@ ios/Flutter/flutter_export_environment.sh
 *.iml
 .idea/
 .DS_Store
+# test/goldens/ is tracked on purpose in this repo: the editor capture test
+# compares against those two files, and a golden that is not committed fails
+# the test on a fresh checkout. Do not delete them as strays. Regenerate with
+# `flutter test --update-goldens` when the screen changes on purpose.
 test/goldens/
