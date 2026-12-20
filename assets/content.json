@@ -40,7 +40,7 @@
      "titleEn": "Start with the worst topic",
      "titleAr": "ابدأ بأسوأ موضوع",
      "bodyEn": "The topic you avoid is usually the one that costs the most marks. Put it in the first session of the day, when attention is cheapest to spend.",
-     "bodyAr": "الموضوع الذي تتجنبه غالباً هو الأغلى في الدرجات. ضعه في أول جلسة من اليوم حين تكون الانتباه أرخص.",
+     "bodyAr": "الموضوع الذي تتجنبه غالباً هو الأغلى في الدرجات. ضعه في أول جلسة من اليوم حين يكون الانتباه أرخص.",
      "tasks": [
       {
        "id": "t1",
@@ -63,7 +63,7 @@
      "titleEn": "Timed papers, marked honestly",
      "titleAr": "أوراق بوقت وتصحيح صادق",
      "bodyEn": "A past paper under time in the last week is worth more than another read. Mark it against the scheme, then study only what you lost marks on.",
-     "bodyAr": "ورقة سابقة بوقت في الأسبوع الأخير تعادل قراءة أخرى وأكثر. صحّحها وفق النموذج ثم ادرس فقط ما خسرت فيه.",
+     "bodyAr": "ورقة سابقة بوقت في الأسبوع الأخير أفضل من قراءة أخرى. صحّحها وفق النموذج ثم ادرس فقط ما خسرت فيه.",
      "tasks": [
       {
        "id": "t1",
