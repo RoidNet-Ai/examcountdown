@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/l10n.dart';
 import 'spec.dart';
+import '../core/clock.dart' as clock;
 
 const Map<String, String> currencySymbols = {
   'USD': r'$',
@@ -209,7 +210,7 @@ class AppController extends ChangeNotifier {
   num totalAll() => records.fold<num>(0, (sum, r) => sum + amountOf(r));
 
   num totalThisMonth() {
-    final now = DateTime.now();
+    final now = clock.now();
     return records.where((r) {
       final date = parseDate(r[spec.record.dateField]);
       return date != null && date.year == now.year && date.month == now.month;
@@ -217,7 +218,7 @@ class AppController extends ChangeNotifier {
   }
 
   num totalThisYear() {
-    final now = DateTime.now();
+    final now = clock.now();
     return records.where((r) {
       final date = parseDate(r[spec.record.dateField]);
       return date != null && date.year == now.year;
@@ -225,7 +226,7 @@ class AppController extends ChangeNotifier {
   }
 
   List<Map<String, dynamic>> upcoming({int days = 45}) {
-    final now = DateTime.now();
+    final now = clock.now();
     final today = DateTime(now.year, now.month, now.day);
     final limit = today.add(Duration(days: days));
     final list = records.where((r) {
@@ -246,7 +247,7 @@ class AppController extends ChangeNotifier {
   /// included: a week counter that only looks forward reads 0 on a screen full
   /// of this week's work.
   int countThisWeek() {
-    final now = DateTime.now();
+    final now = clock.now();
     final today = DateTime(now.year, now.month, now.day);
     final monday = today.subtract(Duration(days: today.weekday - 1));
     final sunday = monday.add(const Duration(days: 6));
@@ -259,7 +260,7 @@ class AppController extends ChangeNotifier {
   }
 
   int overdueCount() {
-    final now = DateTime.now();
+    final now = clock.now();
     final today = DateTime(now.year, now.month, now.day);
     return records.where((r) {
       final date = parseDate(r[spec.record.dateField]);
@@ -340,7 +341,7 @@ class AppController extends ChangeNotifier {
   String backupJson() => jsonEncode({
         'app': spec.id,
         'version': 1,
-        'exportedAt': DateTime.now().toIso8601String(),
+        'exportedAt': clock.now().toIso8601String(),
         'records': records,
         'tasks': taskState,
         'settings': {'language': language, 'currency': currency},

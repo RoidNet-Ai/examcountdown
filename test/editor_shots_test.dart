@@ -19,6 +19,7 @@ import 'package:examcountdown/data/store.dart';
 import 'package:examcountdown/ui/record_editor.dart';
 import 'package:examcountdown/ui/records_page.dart';
 import 'package:examcountdown/ui/record_view.dart';
+import 'package:examcountdown/core/clock.dart';
 
 Future<void> _loadFonts() async {
   final en = FontLoader('Noto Sans')
@@ -72,6 +73,11 @@ void _size(WidgetTester tester) {
 }
 
 void main() {
+  // The frame is drawn on a fixed day, not on the day the capture ran: the
+  // editor's date field and the countdown both read the clock.
+  setUp(() => debugPinNow(DateTime(2026, 12, 19, 9)));
+  tearDown(() => debugPinNow(null));
+
   setUpAll(() async {
     await _loadFonts();
   });

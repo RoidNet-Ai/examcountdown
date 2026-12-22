@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../data/store.dart';
+import '../core/clock.dart' as clock;
 
 /// The one screen an app has and no other does.
 ///
@@ -302,7 +303,7 @@ class _WeekGrid extends StatelessWidget {
     final p = Palette.of(c.spec, Theme.of(context).brightness);
     final records = c.sortedRecords.where((r) => _date(r, 'date') != null).toList();
     if (records.isEmpty) return const SizedBox.shrink();
-    final now = DateTime.now();
+    final now = clock.now();
     final monday = DateTime(now.year, now.month, now.day)
         .subtract(Duration(days: now.weekday - 1));
     final days = List.generate(7, (i) => monday.add(Duration(days: i)));
@@ -657,7 +658,7 @@ class _CountdownDial extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(c.spec, Theme.of(context).brightness);
-    final now = DateTime.now();
+    final now = clock.now();
     final exams = c.sortedRecords.where((r) {
       final d = _date(r, 'date');
       return d != null && !d.isBefore(DateTime(now.year, now.month, now.day));

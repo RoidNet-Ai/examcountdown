@@ -10,6 +10,7 @@ import 'record_view.dart';
 import 'records_page.dart';
 import 'signature.dart';
 import 'widgets.dart';
+import '../core/clock.dart' as clock;
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -29,7 +30,7 @@ class HomePage extends StatelessWidget {
     final upcomingIds = upcoming.map((r) => r['id']).toSet();
     // "Coming up" over rows dated today is a mislabel: a register taken this
     // morning is not upcoming. The heading follows the rows.
-    final nowDay = DateTime.now();
+    final nowDay = clock.now();
     final todayOnly = upcoming.isNotEmpty &&
         upcoming.every((r) {
           final d = parseDate(r[c.spec.record.dateField]);

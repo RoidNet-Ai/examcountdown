@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../data/spec.dart';
 import '../data/store.dart';
 import 'widgets.dart';
+import '../core/clock.dart' as clock;
 
 class ToolsPage extends StatelessWidget {
   const ToolsPage({super.key});
@@ -103,7 +104,7 @@ class _ToolPageState extends State<ToolPage> {
         _choices[input.id] =
             input.options.isNotEmpty ? input.options.first.id : '';
       } else if (input.type == 'date') {
-        _dates[input.id] = DateTime.now();
+        _dates[input.id] = clock.now();
       }
     }
   }
@@ -219,9 +220,9 @@ class _ToolPageState extends State<ToolPage> {
                 onTap: () async {
                   final picked = await showDatePicker(
                     context: context,
-                    initialDate: _dates[input.id] ?? DateTime.now(),
-                    firstDate: DateTime(DateTime.now().year - 10),
-                    lastDate: DateTime(DateTime.now().year + 10),
+                    initialDate: _dates[input.id] ?? clock.now(),
+                    firstDate: DateTime(clock.now().year - 10),
+                    lastDate: DateTime(clock.now().year + 10),
                   );
                   if (picked != null) setState(() => _dates[input.id] = picked);
                 },
@@ -231,7 +232,7 @@ class _ToolPageState extends State<ToolPage> {
                     suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
                   ),
                   child: Text(
-                    formatDate(_dates[input.id] ?? DateTime.now(), arabic),
+                    formatDate(_dates[input.id] ?? clock.now(), arabic),
                   ),
                 ),
               ),
