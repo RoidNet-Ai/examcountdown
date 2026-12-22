@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../data/store.dart';
 
@@ -626,6 +627,28 @@ class _Shelf extends StatelessWidget {
 
 /// Exam countdown: one dial for the nearest exam, with the hours it still needs
 /// under it. A student screenshots this and puts it on a lock screen.
+/// The dial's load line: how many hours across how many topics, and the rate.
+///
+/// Two counts that do not agree with each other, so each has its own key and
+/// they are composed here. The topics key is the genitive one (topicsOn)
+/// because it always follows على; topicsCount is the nominative key and is not
+/// the same phrase. A count that is not a whole number takes the singular
+/// after the fraction ("1.5 ساعة"), which is the form a fraction asks for.
+String planLoad(L strings, bool arabic, double hours, double topics, double perTopic) {
+  String num(double v) => v.toStringAsFixed(1);
+  String count(String key, String fractionKey, double v) {
+    if (v == v.roundToDouble()) return countedNoun(arabic, key, v.round());
+    return strings.t(fractionKey, {'n': num(v)});
+  }
+  final rateKey = perTopic == 1.0
+      ? 'ratePhrase.one'
+      : (perTopic == 2.0 ? 'ratePhrase.two' : 'ratePhrase.many');
+  final rate = strings.t(rateKey, {'rate': num(perTopic)});
+  final connector = arabic ? ' على ' : ' across ';
+  return '${count('hoursCount', 'hoursFraction', hours)}$connector'
+      '${count('topicsOn', 'topicsFraction', topics)} · $rate';
+}
+
 class _CountdownDial extends StatelessWidget {
   const _CountdownDial({required this.c, required this.arabic});
   final AppController c;
@@ -693,9 +716,7 @@ class _CountdownDial extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                 const SizedBox(height: 6),
                 Text(
-                  arabic
-                      ? '$hours ساعة على $topics موضوعاً · ${perTopic.toStringAsFixed(1)} ساعة لكل موضوع'
-                      : '$hours h across $topics topics · ${perTopic.toStringAsFixed(1)} h each',
+                  planLoad(c.strings, arabic, hours, topics, perTopic),
                   style: TextStyle(fontSize: 12, height: 1.4, color: p.ink.withValues(alpha: 0.7)),
                 ),
                 const SizedBox(height: 8),
