@@ -11,6 +11,48 @@ class L {
     return d(value);
   }
 
+  /// A counted noun, in the form its count asks for. Arabic has four: one,
+  /// two, three to ten, and eleven and up. A sentence written for one number is
+  /// wrong for the next, which is how "{n} سجلات" reached a limit of 15.
+  /// The table carries the four forms as key.one, key.two, key.few, key.many;
+  /// English uses one and many.
+  String tn(String key, int n) {
+    final v = n.abs();
+    // Nothing is its own form. A count of zero was reading as the three-to-ten
+    // plural, which is wrong in both languages and only latent while every
+    // counted line is guarded above zero.
+    final form = v == 0
+        ? 'zero'
+        : !isArabic
+            ? (v == 1 ? 'one' : 'many')
+            : (v == 1 ? 'one' : (v == 2 ? 'two' : (v <= 10 ? 'few' : 'many')));
+    // A table carries four forms, so a category can be missing. The chain ends
+    // at the key name rather than printing it earlier: a missing string must
+    // never put a key on the screen. Exact form, then the forms that read
+    // acceptably for any count, then the bare key, then the key name.
+    //
+    // Known and deliberate: the app's own map is tried for few and many before
+    // the base table is tried for the exact form, so an app that overrides few
+    // without zero would get its own few instead of the base's zero. No app
+    // overrides those keys today. When this function is next touched, try the
+    // exact form in both maps first.
+    final forms = <String>[
+      form,
+      if (form != 'few') 'few',
+      if (form != 'many') 'many',
+    ];
+    for (final f in forms) {
+      final hit = _map['$key.$f'];
+      if (hit != null) return d(hit.replaceAll('{n}', '$v'));
+    }
+    for (final f in forms) {
+      final hit = baseStrings[code]?['$key.$f'];
+      if (hit != null) return d(hit.replaceAll('{n}', '$v'));
+    }
+    final bare = _map[key] ?? baseStrings[code]?[key] ?? key;
+    return d(bare.replaceAll('{n}', '$v'));
+  }
+
   /// Latin digits in every language, and a number run kept in written order
   /// inside an Arabic sentence.
   String d(String value) {
@@ -19,6 +61,22 @@ class L {
   }
 
   bool get isArabic => code == 'ar';
+}
+
+/// A due date on its own makes the reader work out whether anything is late,
+/// which is the one question the row exists to answer. Today reads as today, a
+/// future date as "in N days", a past one as "N days overdue", each in the form
+/// its count asks for.
+///
+/// The difference is taken in UTC on date-only values: local time makes a day 23
+/// or 25 hours long across a daylight-saving change, and truncating that is how
+/// a month boundary comes out one day short.
+String dueStateLabel(L s, DateTime due, DateTime now) {
+  final d = DateTime.utc(due.year, due.month, due.day);
+  final t = DateTime.utc(now.year, now.month, now.day);
+  final days = d.difference(t).inDays;
+  if (days == 0) return s.t('dueToday');
+  return days > 0 ? s.tn('dueInDays', days) : s.tn('dueOverdue', -days);
 }
 
 /// Wraps a value in Unicode isolates so a run in the other direction keeps its
@@ -69,6 +127,18 @@ String latinDigits(String text) {
 
 /// The chrome every app in the family shares. An app's own spec adds the
 /// lines that belong to it and may override any of these.
+/// A counted noun for a helper that has only the language flag at hand.
+///
+/// The same table the screens use, so a count written here and a count written
+/// on a screen take the same form. Every hand-built "number + noun" in this app
+/// was wrong for zero, one, two and eleven and up, and looked right in English
+/// at every count but one.
+String countedNoun(bool arabic, String key, int n) =>
+    (arabic ? _baseAr : _baseEn).tn(key, n);
+
+final L _baseEn = L('en', baseStrings['en']!);
+final L _baseAr = L('ar', baseStrings['ar']!);
+
 const Map<String, Map<String, String>> baseStrings = {
   'en': {
     'tabHome': 'Home',
@@ -82,6 +152,12 @@ const Map<String, Map<String, String>> baseStrings = {
     'homeThisMonth': 'This month',
     'homeUpcoming': 'Coming up',
     'homeToday': 'Today',
+    'exampleBanner': 'These are example records, not yours. Nothing is saved until you add your own.',
+    'exportTitle': 'Export',
+    'exportBody':
+        'One file with everything you recorded. CSV opens in a spreadsheet; PDF is the one you print.',
+    'exampleClear': 'Clear examples',
+    'exampleRecords': 'Example records',
     'homeRecent': 'Recent',
     'homeSeeAll': 'See all',
     'homeProgress': 'Your checklist',
@@ -93,7 +169,11 @@ const Map<String, Map<String, String>> baseStrings = {
     'filterAll': 'All',
     'noRecordsTitle': 'No records',
     'noRecordsBody': 'Records you add are kept on this phone and work offline.',
-    'recordsCount': '{n} records',
+    'recordsCount.zero': 'No records yet',
+    'recordsCount.one': '{n} record',
+    'recordsCount.two': '{n} records',
+    'recordsCount.few': '{n} records',
+    'recordsCount.many': '{n} records',
     'addRecord': 'Add',
     'editRecord': 'Edit',
     'save': 'Save',
@@ -109,7 +189,115 @@ const Map<String, Map<String, String>> baseStrings = {
     'exported': 'Saved',
     'exportFailed': 'Could not save the file',
     'chapters': 'Chapters',
-    'itemsCount': '{n} items',
+    'itemsCount.zero': 'No items yet',
+    'itemsCount.one': '{n} item',
+    'itemsCount.two': '{n} items',
+    'itemsCount.few': '{n} items',
+    'itemsCount.many': '{n} items',
+    'hoursDays': '{h} h · {days}',
+    'nearestSession': '{topics} · {days} to the nearest session',
+    'registerMissing.zero': "Start today's register",
+    'registerMissing.one': "Start today's register (1 not on it)",
+    'registerMissing.two': "Start today's register ({n} not on it)",
+    'registerMissing.few': "Start today's register ({n} not on it)",
+    'registerMissing.many': "Start today's register ({n} not on it)",
+    'studentsSeated.zero': 'nobody seated',
+    'studentsSeated.one': '1 student',
+    'studentsSeated.two': '2 students',
+    'studentsSeated.few': '{n} students',
+    'studentsSeated.many': '{n} students',
+    'lessonsToday.zero': 'no lessons',
+    'lessonsToday.one': '1 lesson',
+    'lessonsToday.two': '{n} lessons',
+    'lessonsToday.few': '{n} lessons',
+    'lessonsToday.many': '{n} lessons',
+    'sessionsPerDay.zero': 'no sessions a day',
+    'sessionsPerDay.one': '1 session/day',
+    'sessionsPerDay.two': '{n} sessions/day',
+    'sessionsPerDay.few': '{n} sessions/day',
+    'sessionsPerDay.many': '{n} sessions/day',
+    'topicsCount.zero': 'no topics',
+    'topicsCount.one': '1 topic',
+    'topicsCount.two': '{n} topics',
+    'topicsCount.few': '{n} topics',
+    'topicsCount.many': '{n} topics',
+    'daysUntil.zero': 'no days',
+    'daysUntil.one': '1 day',
+    'daysUntil.two': '2 days',
+    'daysUntil.few': '{n} days',
+    'daysUntil.many': '{n} days',
+    'rowsCount.one': '{n} row',
+    'rowsCount.two': '{n} rows',
+    'rowsCount.few': '{n} rows',
+    'rowsCount.many': '{n} rows',
+    'seatsCount.one': '{n} seat',
+    'seatsCount.two': '{n} seats',
+    'seatsCount.few': '{n} seats',
+    'seatsCount.many': '{n} seats',
+    'seatsTaken.one': '{n} taken',
+    'seatsTaken.two': '{n} taken',
+    'seatsTaken.few': '{n} taken',
+    'seatsTaken.many': '{n} taken',
+    'namesToAdd.one': '{n} name to add',
+    'namesToAdd.two': '{n} names to add',
+    'namesToAdd.few': '{n} names to add',
+    'namesToAdd.many': '{n} names to add',
+    'seatedCount.one': '{n} seated',
+    'seatedCount.two': '{n} seated',
+    'seatedCount.few': '{n} seated',
+    'seatedCount.many': '{n} seated',
+    'topicsLeft.one': '{n} topic left',
+    'topicsLeft.two': '{n} topics left',
+    'topicsLeft.few': '{n} topics left',
+    'topicsLeft.many': '{n} topics left',
+    'daysLeft.one': '{n} day',
+    'daysLeft.two': '{n} days',
+    'daysLeft.few': '{n} days',
+    'daysLeft.many': '{n} days',
+    'everyDays.one': 'every {n} day',
+    'everyDays.two': 'every {n} days',
+    'everyDays.few': 'every {n} days',
+    'everyDays.many': 'every {n} days',
+    'sourcesCount.one': '{n} source',
+    'sourcesCount.two': '{n} sources',
+    'sourcesCount.few': '{n} sources',
+    'sourcesCount.many': '{n} sources',
+    'booksCount.one': '{n} book',
+    'booksCount.two': '{n} books',
+    'booksCount.few': '{n} books',
+    'booksCount.many': '{n} books',
+    'cardsCount.one': '{n} card',
+    'cardsCount.two': '{n} cards',
+    'cardsCount.few': '{n} cards',
+    'cardsCount.many': '{n} cards',
+    'lessonsCount.one': '{n} lesson',
+    'lessonsCount.two': '{n} lessons',
+    'lessonsCount.few': '{n} lessons',
+    'lessonsCount.many': '{n} lessons',
+    'criteriaCount.one': '{n} criterion',
+    'criteriaCount.two': '{n} criteria',
+    'criteriaCount.few': '{n} criteria',
+    'criteriaCount.many': '{n} criteria',
+    'marksCount.one': '{n} mark',
+    'marksCount.two': '{n} marks',
+    'marksCount.few': '{n} marks',
+    'marksCount.many': '{n} marks',
+    'pairsRecorded.one': '{n} pair recorded',
+    'pairsRecorded.two': '{n} pairs recorded',
+    'pairsRecorded.few': '{n} pairs recorded',
+    'pairsRecorded.many': '{n} pairs recorded',
+    'pairsCount.one': '{n} pair',
+    'pairsCount.two': '{n} pairs',
+    'pairsCount.few': '{n} pairs',
+    'pairsCount.many': '{n} pairs',
+    'violationsCount.one': '{n} violation',
+    'violationsCount.two': '{n} violations',
+    'violationsCount.few': '{n} violations',
+    'violationsCount.many': '{n} violations',
+    'minutesCount.one': '{n} minute',
+    'minutesCount.two': '{n} minutes',
+    'minutesCount.few': '{n} minutes',
+    'minutesCount.many': '{n} minutes',
     'tasksDone': '{done} of {total}',
     'markAll': 'Mark all done',
     'resetProgress': 'Clear progress',
@@ -122,6 +310,7 @@ const Map<String, Map<String, String>> baseStrings = {
     'currency': 'Currency',
     'dataTitle': 'Your data',
     'exportCsv': 'Export CSV',
+    'classRecord': 'Class record (PDF)',
     'exportPdf': 'Export PDF',
     'backup': 'Save a backup',
     'restore': 'Restore a backup',
@@ -133,6 +322,7 @@ const Map<String, Map<String, String>> baseStrings = {
     'privacyBody':
         'Everything you enter stays on this phone. No account, no sign-in, no analytics, no server. Ads are served by Google and are off if you unlock Pro.',
     'version': 'Version',
+    'packageLabel': 'Package',
     'restorePurchases': 'Restore purchases',
     'proTitle': 'Unlock everything',
     'proBody': 'One payment. No subscription, no renewal, nothing to cancel.',
@@ -142,7 +332,13 @@ const Map<String, Map<String, String>> baseStrings = {
     'proThanks': 'Unlocked. Thank you.',
     'proActive': 'Unlocked',
     'freeLimitTitle': 'Free limit reached',
-    'freeLimitBody':
+    'freeLimitBody.one':
+        'The free version keeps {n} record. Unlock Pro for unlimited records, PDF export and no ads.',
+    'freeLimitBody.two':
+        'The free version keeps {n} records. Unlock Pro for unlimited records, PDF export and no ads.',
+    'freeLimitBody.few':
+        'The free version keeps {n} records. Unlock Pro for unlimited records, PDF export and no ads.',
+    'freeLimitBody.many':
         'The free version keeps {n} records. Unlock Pro for unlimited records, PDF export and no ads.',
     'unlockPro': 'Unlock Pro',
     'adsOff': 'No ads',
@@ -154,7 +350,10 @@ const Map<String, Map<String, String>> baseStrings = {
     'today': 'Today',
     'tomorrow': 'Tomorrow',
     'overdue': 'Overdue',
-    'dueIn': 'In {n} days',
+    'dueIn.one': 'In {n} day',
+    'dueIn.two': 'In {n} days',
+    'dueIn.few': 'In {n} days',
+    'dueIn.many': 'In {n} days',
     'days': 'days',
     'none': 'None',
     'total': 'Total',
@@ -213,6 +412,12 @@ const Map<String, Map<String, String>> baseStrings = {
     'homeThisMonth': 'هذا الشهر',
     'homeUpcoming': 'القادم',
     'homeToday': 'اليوم',
+    'exampleBanner': 'هذه سجلات مثال، ليست سجلاتك. لا يُحفظ شيء حتى تضيف سجلاتك.',
+    'exportTitle': 'تصدير',
+    'exportBody':
+        'ملف واحد فيه كل ما سجّلته. CSV يفتح في جدول، وPDF هو ما تطبعه.',
+    'exampleClear': 'امسح الأمثلة',
+    'exampleRecords': 'سجلات مثال',
     'homeRecent': 'الأحدث',
     'homeSeeAll': 'الكل',
     'homeProgress': 'قائمتك',
@@ -224,7 +429,11 @@ const Map<String, Map<String, String>> baseStrings = {
     'filterAll': 'الكل',
     'noRecordsTitle': 'لا توجد سجلات',
     'noRecordsBody': 'السجلات التي تضيفها تبقى على هذا الهاتف وتعمل دون إنترنت.',
-    'recordsCount': '{n} سجل',
+    'recordsCount.zero': 'لا توجد سجلات بعد',
+    'recordsCount.one': 'سجل واحد',
+    'recordsCount.two': 'سجلان',
+    'recordsCount.few': '{n} سجلات',
+    'recordsCount.many': '{n} سجلاً',
     'addRecord': 'إضافة',
     'editRecord': 'تعديل',
     'save': 'حفظ',
@@ -240,7 +449,115 @@ const Map<String, Map<String, String>> baseStrings = {
     'exported': 'تم الحفظ',
     'exportFailed': 'تعذر حفظ الملف',
     'chapters': 'الفصول',
-    'itemsCount': '{n} عنصر',
+    'itemsCount.zero': 'لا توجد عناصر بعد',
+    'itemsCount.one': 'عنصر واحد',
+    'itemsCount.two': 'عنصران',
+    'itemsCount.few': '{n} عناصر',
+    'itemsCount.many': '{n} عنصراً',
+    'hoursDays': '{h} ساعة · {days}',
+    'nearestSession': '{topics} · {days} حتى أقرب جلسة',
+    'registerMissing.zero': 'ابدأ سجل اليوم',
+    'registerMissing.one': 'ابدأ سجل اليوم (غائب واحد عن السجل)',
+    'registerMissing.two': 'ابدأ سجل اليوم (غائبان عن السجل)',
+    'registerMissing.few': 'ابدأ سجل اليوم ({n} غائبين عن السجل)',
+    'registerMissing.many': 'ابدأ سجل اليوم ({n} غائباً عن السجل)',
+    'studentsSeated.zero': 'لا أحد',
+    'studentsSeated.one': 'طالب واحد',
+    'studentsSeated.two': 'طالبان',
+    'studentsSeated.few': '{n} طلاب',
+    'studentsSeated.many': '{n} طالباً',
+    'lessonsToday.zero': 'لا دروس',
+    'lessonsToday.one': 'درس واحد',
+    'lessonsToday.two': 'درسان',
+    'lessonsToday.few': '{n} دروس',
+    'lessonsToday.many': '{n} درساً',
+    'sessionsPerDay.zero': 'لا جلسات في اليوم',
+    'sessionsPerDay.one': 'جلسة واحدة/يوم',
+    'sessionsPerDay.two': 'جلستان/يوم',
+    'sessionsPerDay.few': '{n} جلسات/يوم',
+    'sessionsPerDay.many': '{n} جلسة/يوم',
+    'topicsCount.zero': 'لا مواضيع',
+    'topicsCount.one': 'موضوع واحد',
+    'topicsCount.two': 'موضوعان',
+    'topicsCount.few': '{n} مواضيع',
+    'topicsCount.many': '{n} موضوعاً',
+    'daysUntil.zero': 'لا أيام',
+    'daysUntil.one': 'يوم واحد',
+    'daysUntil.two': 'يومان',
+    'daysUntil.few': '{n} أيام',
+    'daysUntil.many': '{n} يوماً',
+    'rowsCount.one': 'صف واحد',
+    'rowsCount.two': 'صفان',
+    'rowsCount.few': '{n} صفوف',
+    'rowsCount.many': '{n} صفاً',
+    'seatsCount.one': 'مقعد واحد',
+    'seatsCount.two': 'مقعدان',
+    'seatsCount.few': '{n} مقاعد',
+    'seatsCount.many': '{n} مقعداً',
+    'seatsTaken.one': 'واحد مشغول',
+    'seatsTaken.two': 'اثنان مشغولان',
+    'seatsTaken.few': '{n} مشغولة',
+    'seatsTaken.many': '{n} مشغولاً',
+    'namesToAdd.one': 'اسم واحد جديد',
+    'namesToAdd.two': 'اسمان جديدان',
+    'namesToAdd.few': '{n} أسماء جديدة',
+    'namesToAdd.many': '{n} اسماً جديداً',
+    'seatedCount.one': 'واحد في مقعده',
+    'seatedCount.two': 'اثنان في مقعديهما',
+    'seatedCount.few': '{n} في مقاعدهم',
+    'seatedCount.many': '{n} في مقاعدهم',
+    'topicsLeft.one': 'موضوع واحد متبقٍ',
+    'topicsLeft.two': 'موضوعان متبقيان',
+    'topicsLeft.few': '{n} مواضيع متبقية',
+    'topicsLeft.many': '{n} موضوعاً متبقياً',
+    'daysLeft.one': 'يوم واحد',
+    'daysLeft.two': 'يومين',
+    'daysLeft.few': '{n} أيام',
+    'daysLeft.many': '{n} يوماً',
+    'everyDays.one': 'كل يوم',
+    'everyDays.two': 'كل يومين',
+    'everyDays.few': 'كل {n} أيام',
+    'everyDays.many': 'كل {n} يوماً',
+    'sourcesCount.one': 'مصدر واحد',
+    'sourcesCount.two': 'مصدران',
+    'sourcesCount.few': '{n} مصادر',
+    'sourcesCount.many': '{n} مصدراً',
+    'booksCount.one': 'كتاب واحد',
+    'booksCount.two': 'كتابان',
+    'booksCount.few': '{n} كتب',
+    'booksCount.many': '{n} كتاباً',
+    'cardsCount.one': 'بطاقة واحدة',
+    'cardsCount.two': 'بطاقتان',
+    'cardsCount.few': '{n} بطاقات',
+    'cardsCount.many': '{n} بطاقةً',
+    'lessonsCount.one': 'درس واحد',
+    'lessonsCount.two': 'درسان',
+    'lessonsCount.few': '{n} دروس',
+    'lessonsCount.many': '{n} درساً',
+    'criteriaCount.one': 'معيار واحد',
+    'criteriaCount.two': 'معياران',
+    'criteriaCount.few': '{n} معايير',
+    'criteriaCount.many': '{n} معياراً',
+    'marksCount.one': 'درجة واحدة',
+    'marksCount.two': 'درجتان',
+    'marksCount.few': '{n} درجات',
+    'marksCount.many': '{n} درجةً',
+    'pairsRecorded.one': 'ثنائي واحد مسجّل',
+    'pairsRecorded.two': 'ثنائيان مسجّلان',
+    'pairsRecorded.few': '{n} ثنائيات مسجّلة',
+    'pairsRecorded.many': '{n} ثنائي مسجّل',
+    'pairsCount.one': 'ثنائي واحد',
+    'pairsCount.two': 'ثنائيان',
+    'pairsCount.few': '{n} ثنائيات',
+    'pairsCount.many': '{n} ثنائياً',
+    'violationsCount.one': 'مخالفة واحدة',
+    'violationsCount.two': 'مخالفتان',
+    'violationsCount.few': '{n} مخالفات',
+    'violationsCount.many': '{n} مخالفةً',
+    'minutesCount.one': 'دقيقة واحدة',
+    'minutesCount.two': 'دقيقتان',
+    'minutesCount.few': '{n} دقائق',
+    'minutesCount.many': '{n} دقيقةً',
     'tasksDone': '{done} من {total}',
     'markAll': 'تحديد الكل',
     'resetProgress': 'مسح التقدم',
@@ -253,6 +570,7 @@ const Map<String, Map<String, String>> baseStrings = {
     'currency': 'العملة',
     'dataTitle': 'بياناتك',
     'exportCsv': 'تصدير CSV',
+    'classRecord': 'سجل الصف (PDF)',
     'exportPdf': 'تصدير PDF',
     'backup': 'حفظ نسخة احتياطية',
     'restore': 'استعادة نسخة',
@@ -264,6 +582,7 @@ const Map<String, Map<String, String>> baseStrings = {
     'privacyBody':
         'كل ما تدخله يبقى على هذا الهاتف. لا حساب، ولا تسجيل دخول، ولا تحليلات، ولا خادم. الإعلانات من Google وتُطفأ عند فتح النسخة الكاملة.',
     'version': 'الإصدار',
+    'packageLabel': 'الحزمة',
     'restorePurchases': 'استعادة المشتريات',
     'proTitle': 'افتح كل شيء',
     'proBody': 'دفعة واحدة. بلا اشتراك، بلا تجديد، ولا شيء لإلغائه.',
@@ -273,8 +592,14 @@ const Map<String, Map<String, String>> baseStrings = {
     'proThanks': 'تم الفتح. شكراً لك.',
     'proActive': 'مفتوح',
     'freeLimitTitle': 'بلغت حد النسخة المجانية',
-    'freeLimitBody':
+    'freeLimitBody.one':
+        'النسخة المجانية تحفظ سجلاً واحداً. افتح النسخة الكاملة لسجلات بلا حد، وتصدير PDF، وبلا إعلانات.',
+    'freeLimitBody.two':
+        'النسخة المجانية تحفظ سجلين. افتح النسخة الكاملة لسجلات بلا حد، وتصدير PDF، وبلا إعلانات.',
+    'freeLimitBody.few':
         'النسخة المجانية تحفظ {n} سجلات. افتح النسخة الكاملة لسجلات بلا حد، وتصدير PDF، وبلا إعلانات.',
+    'freeLimitBody.many':
+        'النسخة المجانية تحفظ {n} سجلاً. افتح النسخة الكاملة لسجلات بلا حد، وتصدير PDF، وبلا إعلانات.',
     'unlockPro': 'افتح النسخة الكاملة',
     'adsOff': 'بلا إعلانات',
     'notNow': 'ليس الآن',
@@ -285,7 +610,10 @@ const Map<String, Map<String, String>> baseStrings = {
     'today': 'اليوم',
     'tomorrow': 'غداً',
     'overdue': 'متأخر',
-    'dueIn': 'بعد {n} يوم',
+    'dueIn.one': 'بعد يوم واحد',
+    'dueIn.two': 'بعد يومين',
+    'dueIn.few': 'بعد {n} أيام',
+    'dueIn.many': 'بعد {n} يوماً',
     'days': 'يوم',
     'none': 'لا شيء',
     'total': 'الإجمالي',
@@ -303,7 +631,7 @@ const Map<String, Map<String, String>> baseStrings = {
     'error': 'حدث خطأ',
     'sum': 'المجموع',
     'allTime': 'كل الوقت',
-    'last30': 'آخر 30 يوم',
+    'last30': 'آخر 30 يوماً',
     'searchEmpty': 'لا شيء يطابق هذا البحث',
     'addFirst': 'أضف الأول',
     'open': 'فتح',
@@ -333,3 +661,23 @@ const Map<String, Map<String, String>> baseStrings = {
 
   },
 };
+
+/// The noun alone, for a phrase that already carries its own number: "3 جلسات
+/// في اليوم", "9 من 36 خطوة". Arabic agrees with the number and the rule is not
+/// the English one - 1 takes the singular, 2 the dual, 3 to 10 the plural, 11
+/// and up the singular again - so a phrase built by concatenation is wrong for
+/// some number. After من the dual is genitive, so the caller passes جلستان only
+/// where the number is not preceded by a preposition.
+String arUnit(
+  int n, {
+  required String one,
+  required String two,
+  required String few,
+  required String many,
+}) {
+  final count = n.abs();
+  if (count == 1) return one;
+  if (count == 2) return two;
+  if (count >= 3 && count <= 10) return few;
+  return many;
+}

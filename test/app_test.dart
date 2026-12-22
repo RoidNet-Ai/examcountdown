@@ -24,7 +24,11 @@ void main() {
 
   test('strings interpolate arguments', () {
     final l = L('en', baseStrings['en']!);
-    expect(l.t('recordsCount', {'n': '7'}), contains('7'));
+    // A count is a table key with a form per number, not a {n} paste: the
+    // bare key this test used to read no longer exists.
+    expect(l.tn('recordsCount', 7), contains('7'));
+    expect(l.tn('recordsCount', 1), isNot(contains('7')));
+    expect(l.tn('itemsCount', 3), contains('3'));
   });
 
   testWidgets('the app opens with its own spec and content', (tester) async {
